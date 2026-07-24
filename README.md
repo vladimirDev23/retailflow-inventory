@@ -232,9 +232,9 @@ the smoke scenario. The build emits a CycloneDX JSON SBOM under
 Verified locally on macOS with Java 21:
 
 - clean compile and executable JAR packaging;
-- 21 unit/architecture tests with zero failures;
+- 22 unit/architecture tests with zero failures;
 - Spotless and Checkstyle 13 with zero violations;
-- JaCoCo line coverage gate (44.0% without integration tests);
+- JaCoCo line coverage gate (44.3% without integration tests);
 - OWASP Dependency-Check with no unsuppressed CVSS 7+ finding;
 - integration-test source compilation.
 
