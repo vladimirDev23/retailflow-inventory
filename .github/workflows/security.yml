@@ -64,4 +64,20 @@ jobs:
           cache: maven
 
       - name: Fail on high-severity known vulnerabilities
-        run: ./mvnw --batch-mode --no-transfer-progress -DskipTests -Psecurity-scan verify
+        # NVD atomically refreshes the rolling "modified" feed. During that
+        # short publication window the file can temporarily return 404 even
+        # though all yearly feeds are available. A bounded retry reuses the
+        # downloaded local database; persistent scan failures still fail CI.
+        run: |
+          for attempt in 1 2 3; do
+            if ./mvnw --batch-mode --no-transfer-progress -DskipTests -Psecurity-scan verify; then
+              exit 0
+            fi
+
+            if [ "${attempt}" -eq 3 ]; then
+              exit 1
+            fi
+
+            echo "Dependency scan attempt ${attempt} failed; retrying after $((attempt * 20)) seconds."
+            sleep "$((attempt * 20))"
+          done
