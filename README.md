@@ -163,7 +163,7 @@ machine-readable `code`. Examples include:
 - `concurrent_stock_update`
 - `validation_failed`
 
-The response also carries the request path and correlation ID where available.
+The response also carries the correlation ID where available.
 
 ## Security model
 
