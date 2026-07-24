@@ -103,4 +103,17 @@ curl --fail-with-body --silent --show-error \
   jq --exit-status \
     '.items | length == 1 and .[0].onHand == 6 and .[0].reserved == 0' >/dev/null
 
-echo "Smoke test passed: health, authentication, receipt, idempotent reservation, and commit"
+kafka_events="$(
+  docker compose exec -T kafka \
+    /opt/kafka/bin/kafka-console-consumer.sh \
+    --bootstrap-server kafka:9092 \
+    --topic inventory.events.v1 \
+    --from-beginning \
+    --max-messages 3 \
+    --timeout-ms 30000
+)"
+jq --slurp --exit-status --arg reservationId "${reservation_id}" \
+  'any(.[]; .reservationId == $reservationId and .status == "COMMITTED")' \
+  <<<"${kafka_events}" >/dev/null
+
+echo "Smoke test passed: health, authentication, inventory workflow, and Kafka publication"
