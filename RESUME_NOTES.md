@@ -20,8 +20,8 @@ validated before presenting them in an interview.
   metrics, structured logs, Docker/Compose definitions, and a runnable smoke scenario.
 - Added unit and ArchUnit coverage for domain invariants, idempotency, stock workflows,
   outbox serialization, JWT claims, and layer boundaries.
-- Locally verified on Java 21: clean compile/package, 21 passing unit/architecture tests,
-  0 Checkstyle violations, Spotless, a 40% JaCoCo line-coverage gate, and 44.0% measured
+- Locally verified on Java 21: clean compile/package, 22 passing unit/architecture tests,
+  0 Checkstyle violations, Spotless, a 40% JaCoCo line-coverage gate, and 44.3% measured
   line coverage without integration tests.
 - Patched the dependency set after an OWASP scan and verified no unsuppressed CVSS 7+
   finding; documented the one producer-only Kafka advisory as a time-bounded suppression.
