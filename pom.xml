@@ -13,7 +13,7 @@
 
     <groupId>dev.retailflow</groupId>
     <artifactId>retailflow-inventory</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <name>RetailFlow Inventory</name>
     <description>Inventory, stock movement, and reservation service for retail operations</description>
 
@@ -21,9 +21,9 @@
         <java.version>21</java.version>
         <springdoc.version>3.0.3</springdoc.version>
         <archunit.version>1.4.2</archunit.version>
-        <spotless.version>3.2.1</spotless.version>
+        <spotless.version>3.8.0</spotless.version>
         <maven-checkstyle.version>3.6.0</maven-checkstyle.version>
-        <checkstyle.version>13.0.0</checkstyle.version>
+        <checkstyle.version>13.8.0</checkstyle.version>
         <jacoco.version>0.8.15</jacoco.version>
         <dependency-check.version>12.2.2</dependency-check.version>
         <cyclonedx-maven-plugin.version>2.9.2</cyclonedx-maven-plugin.version>
