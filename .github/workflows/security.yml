@@ -41,7 +41,8 @@ jobs:
   dependencies:
     name: Dependency vulnerability scan
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The first run builds the local NVD cache and is intentionally allowed extra time.
+    timeout-minutes: 90
 
     steps:
       - name: Check out repository
