@@ -222,7 +222,7 @@ The test suite covers:
 - Flyway migrations and a complete inventory workflow on PostgreSQL;
 - concurrent attempts to reserve the last available units.
 
-JaCoCo enforces at least 35% aggregate line coverage even when integration tests are
+JaCoCo enforces at least 40% aggregate line coverage even when integration tests are
 explicitly skipped. CI runs the integration tests, builds the Compose stack, and executes
 the smoke scenario. The build emits a CycloneDX JSON SBOM under
 `target/classes/META-INF/sbom/`.
@@ -232,10 +232,17 @@ the smoke scenario. The build emits a CycloneDX JSON SBOM under
 Verified locally on macOS with Java 21:
 
 - clean compile and executable JAR packaging;
-- 18 unit/architecture tests with zero failures;
+- 21 unit/architecture tests with zero failures;
 - Spotless and Checkstyle 13 with zero violations;
-- JaCoCo line coverage gate (36.2% without integration tests);
+- JaCoCo line coverage gate (44.0% without integration tests);
+- OWASP Dependency-Check with no unsuppressed CVSS 7+ finding;
 - integration-test source compilation.
+
+The only dependency-scan suppression is time-bounded and scoped to
+`CVE-2026-41115` in Kafka clients. The advisory itself states that the implementation is
+correct and the discrepancy is in the documented consumer-group permission; this service
+is producer-only. The suppression expires on 31 October 2026, and an unused suppression
+fails the scan.
 
 Not yet claimed as locally verified:
 

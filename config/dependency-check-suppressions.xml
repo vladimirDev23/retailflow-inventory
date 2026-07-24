@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd
+                                  https://dependency-check.github.io/DependencyCheck/dependency-suppression.1.4.xsd">
+    <suppress until="2026-10-31Z">
+        <notes><![CDATA[
+        CVE-2026-41115 describes a Kafka documentation/KIP discrepancy and explicitly
+        states that the broker implementation is correct. This service uses kafka-clients
+        only as a producer and does not invoke consumer-group APIs. Review this suppression
+        before expiry or earlier if upstream changes the advisory or publishes a fix.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.apache\.kafka/kafka-clients@.*$</packageUrl>
+        <cve>CVE-2026-41115</cve>
+    </suppress>
+</suppressions>
