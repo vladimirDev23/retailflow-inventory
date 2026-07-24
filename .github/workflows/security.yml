@@ -40,6 +40,10 @@ jobs:
 
   dependencies:
     name: Dependency vulnerability scan
+    # Pull requests already run the complete Maven verification gate. Keep the
+    # NVD-backed scan on main and on its weekly schedule so automated update PRs
+    # do not fan out into several expensive database bootstrap jobs.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # The first run builds the local NVD cache and is intentionally allowed extra time.
     timeout-minutes: 90
