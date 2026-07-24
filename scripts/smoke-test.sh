@@ -93,7 +93,7 @@ curl --fail-with-body --silent --show-error \
   --request POST "${api_url}/api/v1/reservations/${reservation_id}/commit" \
   --header "Authorization: Bearer ${token}" \
   --header "Idempotency-Key: smoke-commit-${run_id}" |
-  jq --exit-status --expression '.status == "COMMITTED"' >/dev/null
+  jq --exit-status '.status == "COMMITTED"' >/dev/null
 
 curl --fail-with-body --silent --show-error \
   --get "${api_url}/api/v1/stocks" \
