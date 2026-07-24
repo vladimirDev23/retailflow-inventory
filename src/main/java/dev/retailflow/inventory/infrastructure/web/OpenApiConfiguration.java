@@ -11,22 +11,23 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfiguration {
 
-    @Bean
-    OpenAPI inventoryOpenApi() {
-        String scheme = "bearerAuth";
-        return new OpenAPI()
-                .info(new Info()
-                        .title("RetailFlow Inventory API")
-                        .version("v1")
-                        .description(
-                                "Warehouse stock, movement ledger, and reservation workflow"))
-                .addSecurityItem(new SecurityRequirement().addList(scheme))
-                .components(new Components().addSecuritySchemes(
-                        scheme,
-                        new SecurityScheme()
-                                .type(SecurityScheme.Type.HTTP)
-                                .scheme("bearer")
-                                .bearerFormat("JWT")));
-    }
+  @Bean
+  OpenAPI inventoryOpenApi() {
+    String scheme = "bearerAuth";
+    return new OpenAPI()
+        .info(
+            new Info()
+                .title("RetailFlow Inventory API")
+                .version("v1")
+                .description("Warehouse stock, movement ledger, and reservation workflow"))
+        .addSecurityItem(new SecurityRequirement().addList(scheme))
+        .components(
+            new Components()
+                .addSecuritySchemes(
+                    scheme,
+                    new SecurityScheme()
+                        .type(SecurityScheme.Type.HTTP)
+                        .scheme("bearer")
+                        .bearerFormat("JWT")));
+  }
 }
-

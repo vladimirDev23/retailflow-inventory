@@ -7,14 +7,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class PostgresAdvisoryLock {
 
-    @PersistenceContext
-    private EntityManager entityManager;
+  @PersistenceContext private EntityManager entityManager;
 
-    public void acquire(String lockKey) {
-        entityManager
-                .createNativeQuery("select pg_advisory_xact_lock(hashtextextended(:lockKey, 0))")
-                .setParameter("lockKey", lockKey)
-                .getSingleResult();
-    }
+  public void acquire(String lockKey) {
+    entityManager
+        .createNativeQuery("select pg_advisory_xact_lock(hashtextextended(:lockKey, 0))")
+        .setParameter("lockKey", lockKey)
+        .getSingleResult();
+  }
 }
-

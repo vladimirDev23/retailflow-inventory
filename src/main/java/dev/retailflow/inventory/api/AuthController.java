@@ -14,23 +14,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
-    private final AuthenticationManager authenticationManager;
-    private final TokenService tokenService;
+  private final AuthenticationManager authenticationManager;
+  private final TokenService tokenService;
 
-    public AuthController(
-            AuthenticationManager authenticationManager, TokenService tokenService) {
-        this.authenticationManager = authenticationManager;
-        this.tokenService = tokenService;
-    }
+  public AuthController(AuthenticationManager authenticationManager, TokenService tokenService) {
+    this.authenticationManager = authenticationManager;
+    this.tokenService = tokenService;
+  }
 
-    @PostMapping("/token")
-    public TokenResponse token(@Valid @RequestBody TokenRequest request) {
-        Authentication authentication =
-                authenticationManager.authenticate(
-                        UsernamePasswordAuthenticationToken.unauthenticated(
-                                request.username(), request.password()));
-        TokenService.IssuedToken token = tokenService.issue(authentication);
-        return new TokenResponse(token.value(), "Bearer", token.expiresAt());
-    }
+  @PostMapping("/token")
+  public TokenResponse token(@Valid @RequestBody TokenRequest request) {
+    Authentication authentication =
+        authenticationManager.authenticate(
+            UsernamePasswordAuthenticationToken.unauthenticated(
+                request.username(), request.password()));
+    TokenService.IssuedToken token = tokenService.issue(authentication);
+    return new TokenResponse(token.value(), "Bearer", token.expiresAt());
+  }
 }
-

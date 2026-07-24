@@ -4,11 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 public record ReservationCommand(
-        String orderReference,
-        UUID warehouseId,
-        Long expiresInSeconds,
-        List<Line> lines) {
+    String orderReference, UUID warehouseId, Long expiresInSeconds, List<Line> lines) {
 
-    public record Line(UUID productId, long quantity) {}
+  public record Line(UUID productId, long quantity) {}
 }
-

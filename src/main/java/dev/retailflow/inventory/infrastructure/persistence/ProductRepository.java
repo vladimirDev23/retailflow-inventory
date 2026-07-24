@@ -7,8 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProductRepository extends JpaRepository<Product, UUID> {
 
-    Optional<Product> findBySkuIgnoreCase(String sku);
+  Optional<Product> findBySkuIgnoreCase(String sku);
 
-    boolean existsBySkuIgnoreCase(String sku);
+  boolean existsBySkuIgnoreCase(String sku);
 }
-

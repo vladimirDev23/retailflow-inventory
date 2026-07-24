@@ -29,67 +29,54 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/reservations")
 public class ReservationController {
 
-    private final ReservationService service;
+  private final ReservationService service;
 
-    public ReservationController(ReservationService service) {
-        this.service = service;
-    }
+  public ReservationController(ReservationService service) {
+    this.service = service;
+  }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'ORDER_SERVICE')")
-    public ReservationView create(
-            @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9._:-]{8,128}")
-                    String key,
-            @Valid @RequestBody CreateReservationRequest request,
-            Authentication authentication) {
-        return service.create(
-                key,
-                request.toCommand(),
-                authentication.getName(),
-                CorrelationIdFilter.current());
-    }
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  @PreAuthorize("hasAnyRole('ADMIN', 'ORDER_SERVICE')")
+  public ReservationView create(
+      @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9._:-]{8,128}") String key,
+      @Valid @RequestBody CreateReservationRequest request,
+      Authentication authentication) {
+    return service.create(
+        key, request.toCommand(), authentication.getName(), CorrelationIdFilter.current());
+  }
 
-    @PostMapping("/{reservationId}/commit")
-    @PreAuthorize("hasAnyRole('ADMIN', 'ORDER_SERVICE')")
-    public ReservationView commit(
-            @PathVariable UUID reservationId,
-            @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9._:-]{8,128}")
-                    String key,
-            Authentication authentication) {
-        return service.commit(
-                reservationId,
-                key,
-                authentication.getName(),
-                CorrelationIdFilter.current());
-    }
+  @PostMapping("/{reservationId}/commit")
+  @PreAuthorize("hasAnyRole('ADMIN', 'ORDER_SERVICE')")
+  public ReservationView commit(
+      @PathVariable UUID reservationId,
+      @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9._:-]{8,128}") String key,
+      Authentication authentication) {
+    return service.commit(
+        reservationId, key, authentication.getName(), CorrelationIdFilter.current());
+  }
 
-    @PostMapping("/{reservationId}/release")
-    @PreAuthorize("hasAnyRole('ADMIN', 'ORDER_SERVICE')")
-    public ReservationView release(
-            @PathVariable UUID reservationId,
-            @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9._:-]{8,128}")
-                    String key,
-            Authentication authentication) {
-        return service.release(
-                reservationId,
-                key,
-                authentication.getName(),
-                CorrelationIdFilter.current());
-    }
+  @PostMapping("/{reservationId}/release")
+  @PreAuthorize("hasAnyRole('ADMIN', 'ORDER_SERVICE')")
+  public ReservationView release(
+      @PathVariable UUID reservationId,
+      @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9._:-]{8,128}") String key,
+      Authentication authentication) {
+    return service.release(
+        reservationId, key, authentication.getName(), CorrelationIdFilter.current());
+  }
 
-    @GetMapping("/{reservationId}")
-    public ReservationView get(@PathVariable UUID reservationId) {
-        return service.get(reservationId);
-    }
+  @GetMapping("/{reservationId}")
+  public ReservationView get(@PathVariable UUID reservationId) {
+    return service.get(reservationId);
+  }
 
-    @GetMapping
-    public PageResult<ReservationView> search(
-            @RequestParam(required = false) UUID warehouseId,
-            @RequestParam(required = false) ReservationStatus status,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return service.search(warehouseId, status, page, size);
-    }
+  @GetMapping
+  public PageResult<ReservationView> search(
+      @RequestParam(required = false) UUID warehouseId,
+      @RequestParam(required = false) ReservationStatus status,
+      @RequestParam(defaultValue = "0") @Min(0) int page,
+      @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+    return service.search(warehouseId, status, page, size);
+  }
 }
-

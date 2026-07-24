@@ -30,57 +30,48 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/stocks")
 public class InventoryController {
 
-    private final InventoryService service;
+  private final InventoryService service;
 
-    public InventoryController(InventoryService service) {
-        this.service = service;
-    }
+  public InventoryController(InventoryService service) {
+    this.service = service;
+  }
 
-    @PostMapping("/adjustments")
-    @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_MANAGER')")
-    public StockView adjust(
-            @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9._:-]{8,128}")
-                    String key,
-            @Valid @RequestBody StockAdjustmentRequest request,
-            Authentication authentication) {
-        return service.adjust(
-                key,
-                request.toCommand(),
-                authentication.getName(),
-                CorrelationIdFilter.current());
-    }
+  @PostMapping("/adjustments")
+  @ResponseStatus(HttpStatus.CREATED)
+  @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_MANAGER')")
+  public StockView adjust(
+      @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9._:-]{8,128}") String key,
+      @Valid @RequestBody StockAdjustmentRequest request,
+      Authentication authentication) {
+    return service.adjust(
+        key, request.toCommand(), authentication.getName(), CorrelationIdFilter.current());
+  }
 
-    @PostMapping("/transfers")
-    @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_MANAGER')")
-    public StockTransferView transfer(
-            @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9._:-]{8,128}")
-                    String key,
-            @Valid @RequestBody StockTransferRequest request,
-            Authentication authentication) {
-        return service.transfer(
-                key,
-                request.toCommand(),
-                authentication.getName(),
-                CorrelationIdFilter.current());
-    }
+  @PostMapping("/transfers")
+  @ResponseStatus(HttpStatus.CREATED)
+  @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_MANAGER')")
+  public StockTransferView transfer(
+      @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9._:-]{8,128}") String key,
+      @Valid @RequestBody StockTransferRequest request,
+      Authentication authentication) {
+    return service.transfer(
+        key, request.toCommand(), authentication.getName(), CorrelationIdFilter.current());
+  }
 
-    @GetMapping
-    public PageResult<StockView> search(
-            @RequestParam(required = false) UUID warehouseId,
-            @RequestParam(required = false) String sku,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return service.search(warehouseId, sku, page, size);
-    }
+  @GetMapping
+  public PageResult<StockView> search(
+      @RequestParam(required = false) UUID warehouseId,
+      @RequestParam(required = false) String sku,
+      @RequestParam(defaultValue = "0") @Min(0) int page,
+      @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+    return service.search(warehouseId, sku, page, size);
+  }
 
-    @GetMapping("/{stockItemId}/movements")
-    public PageResult<StockMovementView> movementHistory(
-            @PathVariable UUID stockItemId,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return service.movementHistory(stockItemId, page, size);
-    }
+  @GetMapping("/{stockItemId}/movements")
+  public PageResult<StockMovementView> movementHistory(
+      @PathVariable UUID stockItemId,
+      @RequestParam(defaultValue = "0") @Min(0) int page,
+      @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+    return service.movementHistory(stockItemId, page, size);
+  }
 }
-

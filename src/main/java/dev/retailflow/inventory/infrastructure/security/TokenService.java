@@ -15,41 +15,36 @@ import org.springframework.stereotype.Service;
 @Service
 public class TokenService {
 
-    private final JwtEncoder jwtEncoder;
-    private final InventoryProperties properties;
-    private final Clock clock;
+  private final JwtEncoder jwtEncoder;
+  private final InventoryProperties properties;
+  private final Clock clock;
 
-    public TokenService(
-            JwtEncoder jwtEncoder, InventoryProperties properties, Clock clock) {
-        this.jwtEncoder = jwtEncoder;
-        this.properties = properties;
-        this.clock = clock;
-    }
+  public TokenService(JwtEncoder jwtEncoder, InventoryProperties properties, Clock clock) {
+    this.jwtEncoder = jwtEncoder;
+    this.properties = properties;
+    this.clock = clock;
+  }
 
-    public IssuedToken issue(Authentication authentication) {
-        Instant issuedAt = Instant.now(clock);
-        Instant expiresAt = issuedAt.plus(properties.security().tokenTtl());
-        List<String> roles =
-                authentication.getAuthorities().stream()
-                        .map(authority -> authority.getAuthority().replaceFirst("^ROLE_", ""))
-                        .sorted()
-                        .toList();
-        JwtClaimsSet claims =
-                JwtClaimsSet.builder()
-                        .issuer(properties.security().issuer())
-                        .issuedAt(issuedAt)
-                        .expiresAt(expiresAt)
-                        .subject(authentication.getName())
-                        .claim("roles", roles)
-                        .build();
-        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        String value =
-                jwtEncoder
-                        .encode(JwtEncoderParameters.from(header, claims))
-                        .getTokenValue();
-        return new IssuedToken(value, expiresAt);
-    }
+  public IssuedToken issue(Authentication authentication) {
+    Instant issuedAt = Instant.now(clock);
+    Instant expiresAt = issuedAt.plus(properties.security().tokenTtl());
+    List<String> roles =
+        authentication.getAuthorities().stream()
+            .map(authority -> authority.getAuthority().replaceFirst("^ROLE_", ""))
+            .sorted()
+            .toList();
+    JwtClaimsSet claims =
+        JwtClaimsSet.builder()
+            .issuer(properties.security().issuer())
+            .issuedAt(issuedAt)
+            .expiresAt(expiresAt)
+            .subject(authentication.getName())
+            .claim("roles", roles)
+            .build();
+    JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+    String value = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    return new IssuedToken(value, expiresAt);
+  }
 
-    public record IssuedToken(String value, Instant expiresAt) {}
+  public record IssuedToken(String value, Instant expiresAt) {}
 }
-

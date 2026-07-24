@@ -13,117 +13,115 @@ import java.util.UUID;
 @Table(name = "stock_movements")
 public class StockMovement {
 
-    @Id
-    private UUID id;
+  @Id private UUID id;
 
-    @Column(name = "stock_item_id", nullable = false)
-    private UUID stockItemId;
+  @Column(name = "stock_item_id", nullable = false)
+  private UUID stockItemId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 32)
-    private StockMovementType type;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 32)
+  private StockMovementType type;
 
-    @Column(name = "on_hand_delta", nullable = false)
-    private long onHandDelta;
+  @Column(name = "on_hand_delta", nullable = false)
+  private long onHandDelta;
 
-    @Column(name = "reserved_delta", nullable = false)
-    private long reservedDelta;
+  @Column(name = "reserved_delta", nullable = false)
+  private long reservedDelta;
 
-    @Column(name = "reference_id", nullable = false, length = 100)
-    private String referenceId;
+  @Column(name = "reference_id", nullable = false, length = 100)
+  private String referenceId;
 
-    @Column(nullable = false, length = 100)
-    private String actor;
+  @Column(nullable = false, length = 100)
+  private String actor;
 
-    @Column(name = "correlation_id", nullable = false, length = 128)
-    private String correlationId;
+  @Column(name = "correlation_id", nullable = false, length = 128)
+  private String correlationId;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+  @Column(name = "created_at", nullable = false, updatable = false)
+  private Instant createdAt;
 
-    protected StockMovement() {}
+  protected StockMovement() {}
 
-    private StockMovement(
-            UUID stockItemId,
-            StockMovementType type,
-            long onHandDelta,
-            long reservedDelta,
-            String referenceId,
-            String actor,
-            String correlationId,
-            Instant now) {
-        this.id = UUID.randomUUID();
-        this.stockItemId = stockItemId;
-        this.type = type;
-        this.onHandDelta = onHandDelta;
-        this.reservedDelta = reservedDelta;
-        this.referenceId = referenceId;
-        this.actor = actor;
-        this.correlationId = correlationId;
-        this.createdAt = now;
+  private StockMovement(
+      UUID stockItemId,
+      StockMovementType type,
+      long onHandDelta,
+      long reservedDelta,
+      String referenceId,
+      String actor,
+      String correlationId,
+      Instant now) {
+    this.id = UUID.randomUUID();
+    this.stockItemId = stockItemId;
+    this.type = type;
+    this.onHandDelta = onHandDelta;
+    this.reservedDelta = reservedDelta;
+    this.referenceId = referenceId;
+    this.actor = actor;
+    this.correlationId = correlationId;
+    this.createdAt = now;
+  }
+
+  public static StockMovement record(
+      UUID stockItemId,
+      StockMovementType type,
+      long onHandDelta,
+      long reservedDelta,
+      String referenceId,
+      String actor,
+      String correlationId,
+      Instant now) {
+    return new StockMovement(
+        stockItemId,
+        type,
+        onHandDelta,
+        reservedDelta,
+        requireText(referenceId, "Reference"),
+        requireText(actor, "Actor"),
+        requireText(correlationId, "Correlation ID"),
+        now);
+  }
+
+  private static String requireText(String value, String field) {
+    if (value == null || value.isBlank()) {
+      throw new BusinessRuleViolation("invalid_movement", field + " must not be blank");
     }
+    return value.trim();
+  }
 
-    public static StockMovement record(
-            UUID stockItemId,
-            StockMovementType type,
-            long onHandDelta,
-            long reservedDelta,
-            String referenceId,
-            String actor,
-            String correlationId,
-            Instant now) {
-        return new StockMovement(
-                stockItemId,
-                type,
-                onHandDelta,
-                reservedDelta,
-                requireText(referenceId, "Reference"),
-                requireText(actor, "Actor"),
-                requireText(correlationId, "Correlation ID"),
-                now);
-    }
+  public UUID getId() {
+    return id;
+  }
 
-    private static String requireText(String value, String field) {
-        if (value == null || value.isBlank()) {
-            throw new BusinessRuleViolation("invalid_movement", field + " must not be blank");
-        }
-        return value.trim();
-    }
+  public UUID getStockItemId() {
+    return stockItemId;
+  }
 
-    public UUID getId() {
-        return id;
-    }
+  public StockMovementType getType() {
+    return type;
+  }
 
-    public UUID getStockItemId() {
-        return stockItemId;
-    }
+  public long getOnHandDelta() {
+    return onHandDelta;
+  }
 
-    public StockMovementType getType() {
-        return type;
-    }
+  public long getReservedDelta() {
+    return reservedDelta;
+  }
 
-    public long getOnHandDelta() {
-        return onHandDelta;
-    }
+  public String getReferenceId() {
+    return referenceId;
+  }
 
-    public long getReservedDelta() {
-        return reservedDelta;
-    }
+  public String getActor() {
+    return actor;
+  }
 
-    public String getReferenceId() {
-        return referenceId;
-    }
+  public String getCorrelationId() {
+    return correlationId;
+  }
 
-    public String getActor() {
-        return actor;
-    }
-
-    public String getCorrelationId() {
-        return correlationId;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
+  public Instant getCreatedAt() {
+    return createdAt;
+  }
 }
-

@@ -6,13 +6,12 @@ import java.util.UUID;
 
 public record ProductView(UUID id, String sku, String name, boolean active, Instant createdAt) {
 
-    public static ProductView from(Product product) {
-        return new ProductView(
-                product.getId(),
-                product.getSku(),
-                product.getName(),
-                product.isActive(),
-                product.getCreatedAt());
-    }
+  public static ProductView from(Product product) {
+    return new ProductView(
+        product.getId(),
+        product.getSku(),
+        product.getName(),
+        product.isActive(),
+        product.getCreatedAt());
+  }
 }
-

@@ -12,64 +12,62 @@ import java.util.UUID;
 @Table(name = "products")
 public class Product {
 
-    @Id
-    private UUID id;
+  @Id private UUID id;
 
-    @Column(nullable = false, unique = true, length = 64)
-    private String sku;
+  @Column(nullable = false, unique = true, length = 64)
+  private String sku;
 
-    @Column(nullable = false, length = 200)
-    private String name;
+  @Column(nullable = false, length = 200)
+  private String name;
 
-    @Column(nullable = false)
-    private boolean active;
+  @Column(nullable = false)
+  private boolean active;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+  @Column(name = "created_at", nullable = false, updatable = false)
+  private Instant createdAt;
 
-    protected Product() {}
+  protected Product() {}
 
-    private Product(UUID id, String sku, String name, Instant createdAt) {
-        this.id = id;
-        this.sku = normalizeSku(sku);
-        this.name = requireText(name, "Product name");
-        this.active = true;
-        this.createdAt = createdAt;
+  private Product(UUID id, String sku, String name, Instant createdAt) {
+    this.id = id;
+    this.sku = normalizeSku(sku);
+    this.name = requireText(name, "Product name");
+    this.active = true;
+    this.createdAt = createdAt;
+  }
+
+  public static Product create(String sku, String name, Instant now) {
+    return new Product(UUID.randomUUID(), sku, name, now);
+  }
+
+  private static String normalizeSku(String value) {
+    return requireText(value, "SKU").toUpperCase(Locale.ROOT);
+  }
+
+  private static String requireText(String value, String field) {
+    if (value == null || value.isBlank()) {
+      throw new BusinessRuleViolation("invalid_product", field + " must not be blank");
     }
+    return value.trim();
+  }
 
-    public static Product create(String sku, String name, Instant now) {
-        return new Product(UUID.randomUUID(), sku, name, now);
-    }
+  public UUID getId() {
+    return id;
+  }
 
-    private static String normalizeSku(String value) {
-        return requireText(value, "SKU").toUpperCase(Locale.ROOT);
-    }
+  public String getSku() {
+    return sku;
+  }
 
-    private static String requireText(String value, String field) {
-        if (value == null || value.isBlank()) {
-            throw new BusinessRuleViolation("invalid_product", field + " must not be blank");
-        }
-        return value.trim();
-    }
+  public String getName() {
+    return name;
+  }
 
-    public UUID getId() {
-        return id;
-    }
+  public boolean isActive() {
+    return active;
+  }
 
-    public String getSku() {
-        return sku;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
+  public Instant getCreatedAt() {
+    return createdAt;
+  }
 }
-

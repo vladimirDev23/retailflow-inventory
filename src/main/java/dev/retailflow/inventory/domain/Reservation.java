@@ -21,138 +21,136 @@ import java.util.UUID;
 @Table(name = "reservations")
 public class Reservation {
 
-    @Id
-    private UUID id;
+  @Id private UUID id;
 
-    @Column(name = "order_reference", nullable = false, length = 100)
-    private String orderReference;
+  @Column(name = "order_reference", nullable = false, length = 100)
+  private String orderReference;
 
-    @Column(name = "warehouse_id", nullable = false)
-    private UUID warehouseId;
+  @Column(name = "warehouse_id", nullable = false)
+  private UUID warehouseId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 24)
-    private ReservationStatus status;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 24)
+  private ReservationStatus status;
 
-    @Column(name = "expires_at", nullable = false)
-    private Instant expiresAt;
+  @Column(name = "expires_at", nullable = false)
+  private Instant expiresAt;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+  @Column(name = "created_at", nullable = false, updatable = false)
+  private Instant createdAt;
 
-    @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt;
+  @Column(name = "updated_at", nullable = false)
+  private Instant updatedAt;
 
-    @Version
-    @Column(nullable = false)
-    private long version;
+  @Version
+  @Column(nullable = false)
+  private long version;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "reservation_id", nullable = false)
-    @OrderBy("productId ASC")
-    private List<ReservationLine> lines = new ArrayList<>();
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+  @JoinColumn(name = "reservation_id", nullable = false)
+  @OrderBy("productId ASC")
+  private List<ReservationLine> lines = new ArrayList<>();
 
-    protected Reservation() {}
+  protected Reservation() {}
 
-    private Reservation(
-            UUID id, String orderReference, UUID warehouseId, Instant expiresAt, Instant now) {
-        if (orderReference == null || orderReference.isBlank()) {
-            throw new BusinessRuleViolation(
-                    "invalid_order_reference", "Order reference must not be blank");
-        }
-        if (!expiresAt.isAfter(now)) {
-            throw new BusinessRuleViolation(
-                    "invalid_expiration", "Reservation expiration must be in the future");
-        }
-        this.id = id;
-        this.orderReference = orderReference.trim();
-        this.warehouseId = warehouseId;
-        this.status = ReservationStatus.ACTIVE;
-        this.expiresAt = expiresAt;
-        this.createdAt = now;
-        this.updatedAt = now;
+  private Reservation(
+      UUID id, String orderReference, UUID warehouseId, Instant expiresAt, Instant now) {
+    if (orderReference == null || orderReference.isBlank()) {
+      throw new BusinessRuleViolation(
+          "invalid_order_reference", "Order reference must not be blank");
     }
-
-    public static Reservation create(
-            String orderReference, UUID warehouseId, Instant expiresAt, Instant now) {
-        return new Reservation(UUID.randomUUID(), orderReference, warehouseId, expiresAt, now);
+    if (!expiresAt.isAfter(now)) {
+      throw new BusinessRuleViolation(
+          "invalid_expiration", "Reservation expiration must be in the future");
     }
+    this.id = id;
+    this.orderReference = orderReference.trim();
+    this.warehouseId = warehouseId;
+    this.status = ReservationStatus.ACTIVE;
+    this.expiresAt = expiresAt;
+    this.createdAt = now;
+    this.updatedAt = now;
+  }
 
-    public void addLine(UUID stockItemId, UUID productId, long quantity) {
-        ensureActive();
-        if (lines.stream().anyMatch(line -> line.getProductId().equals(productId))) {
-            throw new BusinessRuleViolation(
-                    "duplicate_product", "A product may appear only once in a reservation");
-        }
-        lines.add(new ReservationLine(id, stockItemId, productId, quantity));
-    }
+  public static Reservation create(
+      String orderReference, UUID warehouseId, Instant expiresAt, Instant now) {
+    return new Reservation(UUID.randomUUID(), orderReference, warehouseId, expiresAt, now);
+  }
 
-    public void commit(Instant now) {
-        ensureActive();
-        if (!expiresAt.isAfter(now)) {
-            throw new BusinessRuleViolation(
-                    "reservation_expired", "Expired reservation cannot be committed");
-        }
-        status = ReservationStatus.COMMITTED;
-        updatedAt = now;
+  public void addLine(UUID stockItemId, UUID productId, long quantity) {
+    ensureActive();
+    if (lines.stream().anyMatch(line -> line.getProductId().equals(productId))) {
+      throw new BusinessRuleViolation(
+          "duplicate_product", "A product may appear only once in a reservation");
     }
+    lines.add(new ReservationLine(id, stockItemId, productId, quantity));
+  }
 
-    public void release(Instant now) {
-        ensureActive();
-        status = ReservationStatus.RELEASED;
-        updatedAt = now;
+  public void commit(Instant now) {
+    ensureActive();
+    if (!expiresAt.isAfter(now)) {
+      throw new BusinessRuleViolation(
+          "reservation_expired", "Expired reservation cannot be committed");
     }
+    status = ReservationStatus.COMMITTED;
+    updatedAt = now;
+  }
 
-    public void expire(Instant now) {
-        ensureActive();
-        if (expiresAt.isAfter(now)) {
-            throw new BusinessRuleViolation(
-                    "reservation_not_expired", "Reservation has not expired yet");
-        }
-        status = ReservationStatus.EXPIRED;
-        updatedAt = now;
-    }
+  public void release(Instant now) {
+    ensureActive();
+    status = ReservationStatus.RELEASED;
+    updatedAt = now;
+  }
 
-    private void ensureActive() {
-        if (status != ReservationStatus.ACTIVE) {
-            throw new ConflictException(
-                    "reservation_not_active", "Reservation is already " + status.name().toLowerCase());
-        }
+  public void expire(Instant now) {
+    ensureActive();
+    if (expiresAt.isAfter(now)) {
+      throw new BusinessRuleViolation("reservation_not_expired", "Reservation has not expired yet");
     }
+    status = ReservationStatus.EXPIRED;
+    updatedAt = now;
+  }
 
-    public UUID getId() {
-        return id;
+  private void ensureActive() {
+    if (status != ReservationStatus.ACTIVE) {
+      throw new ConflictException(
+          "reservation_not_active", "Reservation is already " + status.name().toLowerCase());
     }
+  }
 
-    public String getOrderReference() {
-        return orderReference;
-    }
+  public UUID getId() {
+    return id;
+  }
 
-    public UUID getWarehouseId() {
-        return warehouseId;
-    }
+  public String getOrderReference() {
+    return orderReference;
+  }
 
-    public ReservationStatus getStatus() {
-        return status;
-    }
+  public UUID getWarehouseId() {
+    return warehouseId;
+  }
 
-    public Instant getExpiresAt() {
-        return expiresAt;
-    }
+  public ReservationStatus getStatus() {
+    return status;
+  }
 
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
+  public Instant getExpiresAt() {
+    return expiresAt;
+  }
 
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
+  public Instant getCreatedAt() {
+    return createdAt;
+  }
 
-    public long getVersion() {
-        return version;
-    }
+  public Instant getUpdatedAt() {
+    return updatedAt;
+  }
 
-    public List<ReservationLine> getLines() {
-        return Collections.unmodifiableList(lines);
-    }
+  public long getVersion() {
+    return version;
+  }
+
+  public List<ReservationLine> getLines() {
+    return Collections.unmodifiableList(lines);
+  }
 }

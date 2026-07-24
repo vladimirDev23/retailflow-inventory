@@ -9,15 +9,13 @@ import jakarta.validation.constraints.Size;
 import java.util.UUID;
 
 public record StockAdjustmentRequest(
-        @NotNull UUID warehouseId,
-        @NotNull UUID productId,
-        @NotNull StockAdjustmentType type,
-        @Positive long quantity,
-        @NotBlank @Size(max = 100) String referenceId) {
+    @NotNull UUID warehouseId,
+    @NotNull UUID productId,
+    @NotNull StockAdjustmentType type,
+    @Positive long quantity,
+    @NotBlank @Size(max = 100) String referenceId) {
 
-    StockAdjustmentCommand toCommand() {
-        return new StockAdjustmentCommand(
-                warehouseId, productId, type, quantity, referenceId);
-    }
+  StockAdjustmentCommand toCommand() {
+    return new StockAdjustmentCommand(warehouseId, productId, type, quantity, referenceId);
+  }
 }
-

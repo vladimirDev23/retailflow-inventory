@@ -11,8 +11,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication
 public class InventoryApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(InventoryApplication.class, args);
-    }
+  public static void main(String[] args) {
+    SpringApplication.run(InventoryApplication.class, args);
+  }
 }
-

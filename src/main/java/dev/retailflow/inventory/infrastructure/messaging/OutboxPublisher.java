@@ -12,41 +12,41 @@ import org.springframework.stereotype.Component;
 
 @Component
 @ConditionalOnProperty(
-        prefix = "retailflow.outbox",
-        name = "enabled",
-        havingValue = "true",
-        matchIfMissing = true)
+    prefix = "retailflow.outbox",
+    name = "enabled",
+    havingValue = "true",
+    matchIfMissing = true)
 public class OutboxPublisher {
 
-    private final OutboxEventRepository repository;
-    private final OutboxEventDispatcher dispatcher;
-    private final InventoryProperties properties;
+  private final OutboxEventRepository repository;
+  private final OutboxEventDispatcher dispatcher;
+  private final InventoryProperties properties;
 
-    public OutboxPublisher(
-            OutboxEventRepository repository,
-            OutboxEventDispatcher dispatcher,
-            InventoryProperties properties,
-            MeterRegistry meterRegistry) {
-        this.repository = repository;
-        this.dispatcher = dispatcher;
-        this.properties = properties;
-        Gauge.builder("inventory.outbox.backlog", repository, OutboxEventRepository::countByPublishedAtIsNull)
-                .description("Number of inventory events waiting for publication")
-                .register(meterRegistry);
-    }
+  public OutboxPublisher(
+      OutboxEventRepository repository,
+      OutboxEventDispatcher dispatcher,
+      InventoryProperties properties,
+      MeterRegistry meterRegistry) {
+    this.repository = repository;
+    this.dispatcher = dispatcher;
+    this.properties = properties;
+    Gauge.builder(
+            "inventory.outbox.backlog", repository, OutboxEventRepository::countByPublishedAtIsNull)
+        .description("Number of inventory events waiting for publication")
+        .register(meterRegistry);
+  }
 
-    @Scheduled(fixedDelayString = "${retailflow.outbox.fixed-delay:PT2S}")
-    public void publishBatch() {
-        repository
-                .findByPublishedAtIsNullOrderByOccurredAt(
-                        PageRequest.of(0, properties.outbox().batchSize()))
-                .stream()
-                .map(event -> event.getId())
-                .forEach(this::dispatch);
-    }
+  @Scheduled(fixedDelayString = "${retailflow.outbox.fixed-delay:PT2S}")
+  public void publishBatch() {
+    repository
+        .findByPublishedAtIsNullOrderByOccurredAt(
+            PageRequest.of(0, properties.outbox().batchSize()))
+        .stream()
+        .map(event -> event.getId())
+        .forEach(this::dispatch);
+  }
 
-    private void dispatch(UUID eventId) {
-        dispatcher.dispatch(eventId);
-    }
+  private void dispatch(UUID eventId) {
+    dispatcher.dispatch(eventId);
+  }
 }
-

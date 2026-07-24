@@ -14,22 +14,22 @@ import org.springframework.data.repository.query.Param;
 
 public interface ReservationRepository extends JpaRepository<Reservation, UUID> {
 
-    @Override
-    @EntityGraph(attributePaths = "lines")
-    java.util.Optional<Reservation> findById(UUID id);
+  @Override
+  @EntityGraph(attributePaths = "lines")
+  java.util.Optional<Reservation> findById(UUID id);
 
-    @EntityGraph(attributePaths = "lines")
-    List<Reservation> findTop100ByStatusAndExpiresAtLessThanEqualOrderByExpiresAt(
-            ReservationStatus status, Instant expiresAt);
+  @EntityGraph(attributePaths = "lines")
+  List<Reservation> findTop100ByStatusAndExpiresAtLessThanEqualOrderByExpiresAt(
+      ReservationStatus status, Instant expiresAt);
 
-    @Query(
-            """
+  @Query(
+      """
             select r from Reservation r
             where (:warehouseId is null or r.warehouseId = :warehouseId)
               and (:status is null or r.status = :status)
             """)
-    Page<Reservation> search(
-            @Param("warehouseId") UUID warehouseId,
-            @Param("status") ReservationStatus status,
-            Pageable pageable);
+  Page<Reservation> search(
+      @Param("warehouseId") UUID warehouseId,
+      @Param("status") ReservationStatus status,
+      Pageable pageable);
 }

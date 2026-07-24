@@ -13,35 +13,32 @@ import org.springframework.data.repository.query.Param;
 
 public interface StockItemRepository extends JpaRepository<StockItem, UUID> {
 
-    Optional<StockItem> findByWarehouseIdAndProductId(UUID warehouseId, UUID productId);
+  Optional<StockItem> findByWarehouseIdAndProductId(UUID warehouseId, UUID productId);
 
-    @Query(
-            """
+  @Query(
+      """
             select s from StockItem s
             where s.warehouseId = :warehouseId and s.productId in :productIds
             order by s.productId
             """)
-    List<StockItem> findAllForReservation(
-            @Param("warehouseId") UUID warehouseId,
-            @Param("productIds") Collection<UUID> productIds);
+  List<StockItem> findAllForReservation(
+      @Param("warehouseId") UUID warehouseId, @Param("productIds") Collection<UUID> productIds);
 
-    @Query(
-            value =
-                    """
+  @Query(
+      value =
+          """
                     select s from StockItem s
                     join Product p on p.id = s.productId
                     where (:warehouseId is null or s.warehouseId = :warehouseId)
                       and (:sku is null or lower(p.sku) like lower(concat('%', :sku, '%')))
                     """,
-            countQuery =
-                    """
+      countQuery =
+          """
                     select count(s) from StockItem s
                     join Product p on p.id = s.productId
                     where (:warehouseId is null or s.warehouseId = :warehouseId)
                       and (:sku is null or lower(p.sku) like lower(concat('%', :sku, '%')))
                     """)
-    Page<StockItem> search(
-            @Param("warehouseId") UUID warehouseId,
-            @Param("sku") String sku,
-            Pageable pageable);
+  Page<StockItem> search(
+      @Param("warehouseId") UUID warehouseId, @Param("sku") String sku, Pageable pageable);
 }

@@ -2,15 +2,14 @@ package dev.retailflow.inventory.domain;
 
 public class EntityNotFoundException extends RuntimeException {
 
-    private final String code;
+  private final String code;
 
-    public EntityNotFoundException(String code, String message) {
-        super(message);
-        this.code = code;
-    }
+  public EntityNotFoundException(String code, String message) {
+    super(message);
+    this.code = code;
+  }
 
-    public String code() {
-        return code;
-    }
+  public String code() {
+    return code;
+  }
 }
-

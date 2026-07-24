@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface IdempotencyRecordRepository extends JpaRepository<IdempotencyRecord, UUID> {
 
-    Optional<IdempotencyRecord> findByOperationScopeAndIdempotencyKey(
-            String operationScope, String idempotencyKey);
+  Optional<IdempotencyRecord> findByOperationScopeAndIdempotencyKey(
+      String operationScope, String idempotencyKey);
 }
-

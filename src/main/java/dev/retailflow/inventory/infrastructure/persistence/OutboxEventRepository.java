@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> {
 
-    List<OutboxEvent> findByPublishedAtIsNullOrderByOccurredAt(Pageable pageable);
+  List<OutboxEvent> findByPublishedAtIsNullOrderByOccurredAt(Pageable pageable);
 
-    long countByPublishedAtIsNull();
+  long countByPublishedAtIsNull();
 }
