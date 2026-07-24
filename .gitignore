@@ -26,4 +26,5 @@ out/
 
 coverage/
 .scannerwork/
-
+.cache/
+gitleaks-report.*
