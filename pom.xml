@@ -283,6 +283,8 @@
                                 <format>HTML</format>
                                 <format>JSON</format>
                             </formats>
+                            <!-- Static JSON feeds avoid unauthenticated NVD API rate limits in CI. -->
+                            <nvdDatafeedUrl>https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{0}.json.gz</nvdDatafeedUrl>
                             <failBuildOnCVSS>7</failBuildOnCVSS>
                             <failBuildOnUnusedSuppressionRule>true</failBuildOnUnusedSuppressionRule>
                             <suppressionFiles>
