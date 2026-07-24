@@ -238,21 +238,24 @@ Verified locally on macOS with Java 21:
 - OWASP Dependency-Check with no unsuppressed CVSS 7+ finding;
 - integration-test source compilation.
 
+Verified in the
+[GitHub Actions CI workflow](https://github.com/vladimirDev23/retailflow-inventory/actions/workflows/ci.yml)
+on Ubuntu 24.04:
+
+- 22 unit/architecture tests and two PostgreSQL Testcontainers integration tests;
+- Flyway migration against a clean PostgreSQL 17 database;
+- the concurrent last-unit reservation scenario;
+- Docker image build and complete PostgreSQL/Kafka/application Compose startup;
+- the API smoke path for health, authentication, receipt, idempotent reservation,
+  commit, and final stock balance;
+- Kafka publication of the resulting transactional-outbox events, including the
+  committed reservation payload.
+
 The only dependency-scan suppression is time-bounded and scoped to
 `CVE-2026-41115` in Kafka clients. The advisory itself states that the implementation is
 correct and the discrepancy is in the documented consumer-group permission; this service
 is producer-only. The suppression expires on 31 October 2026, and an unused suppression
 fails the scan.
-
-Not yet claimed as locally verified:
-
-- Testcontainers execution;
-- Docker image and Compose startup;
-- Kafka publication;
-- GitHub Actions execution.
-
-Those checks require a Docker runtime or the first GitHub Actions run and must remain
-unverified until they actually pass.
 
 ## Observability and operations
 
