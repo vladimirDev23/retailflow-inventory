@@ -18,9 +18,17 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
   @EntityGraph(attributePaths = "lines")
   java.util.Optional<Reservation> findById(UUID id);
 
-  @EntityGraph(attributePaths = "lines")
-  List<Reservation> findTop100ByStatusAndExpiresAtLessThanEqualOrderByExpiresAt(
-      ReservationStatus status, Instant expiresAt);
+  @Query(
+      """
+            select r.id from Reservation r
+            where r.status = :status
+              and r.expiresAt <= :expiresAt
+            order by r.expiresAt
+            """)
+  List<UUID> findDueIds(
+      @Param("status") ReservationStatus status,
+      @Param("expiresAt") Instant expiresAt,
+      Pageable pageable);
 
   @Query(
       """
