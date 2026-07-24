@@ -1,0 +1,22 @@
+retailflow:
+  security:
+    issuer: retailflow-inventory-test
+    jwt-secret: test-only-secret-with-at-least-32-characters
+    token-ttl: PT5M
+    users:
+      admin: test-admin-password
+      manager: test-manager-password
+      order-service: test-order-service-password
+  outbox:
+    topic: inventory.events.test
+    batch-size: 10
+    fixed-delay: PT1H
+    enabled: false
+  reservations:
+    default-ttl: PT5M
+    max-ttl: PT30M
+    expiry-check-delay: PT1H
+
+logging:
+  level:
+    root: WARN
