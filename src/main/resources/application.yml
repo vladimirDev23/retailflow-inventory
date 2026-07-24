@@ -60,7 +60,7 @@ springdoc:
 
 retailflow:
   security:
-    issuer: retailflow-inventory
+    issuer: https://retailflow.dev/inventory
     jwt-secret: ${JWT_SECRET}
     token-ttl: PT30M
     users:

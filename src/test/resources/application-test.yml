@@ -1,6 +1,6 @@
 retailflow:
   security:
-    issuer: retailflow-inventory-test
+    issuer: https://retailflow.dev/inventory-test
     jwt-secret: test-only-secret-with-at-least-32-characters
     token-ttl: PT5M
     users:

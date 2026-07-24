@@ -32,7 +32,7 @@ public class ApiExceptionHandler {
 
   @ExceptionHandler(BusinessRuleViolation.class)
   ProblemDetail businessRule(BusinessRuleViolation exception) {
-    return problem(HttpStatus.UNPROCESSABLE_ENTITY, exception.code(), exception.getMessage());
+    return problem(HttpStatus.UNPROCESSABLE_CONTENT, exception.code(), exception.getMessage());
   }
 
   @ExceptionHandler({ObjectOptimisticLockingFailureException.class, OptimisticLockException.class})

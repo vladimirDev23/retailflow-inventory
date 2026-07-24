@@ -32,7 +32,7 @@ public class IdempotentExecutor {
       Clock clock) {
     this.repository = repository;
     this.advisoryLock = advisoryLock;
-    this.objectMapper = objectMapper.copy().enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY);
+    this.objectMapper = canonicalObjectMapper(objectMapper);
     this.clock = clock;
   }
 
@@ -100,5 +100,12 @@ public class IdempotentExecutor {
       throw new IllegalArgumentException(
           "Idempotency-Key must contain 8-128 safe ASCII characters");
     }
+  }
+
+  private static ObjectMapper canonicalObjectMapper(ObjectMapper source) {
+    ObjectMapper copy = source.copy();
+    copy.setConfig(
+        copy.getSerializationConfig().with(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY));
+    return copy;
   }
 }
