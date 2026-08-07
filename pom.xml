@@ -25,7 +25,7 @@
         <maven-checkstyle.version>3.6.0</maven-checkstyle.version>
         <checkstyle.version>13.8.0</checkstyle.version>
         <jacoco.version>0.8.15</jacoco.version>
-        <dependency-check.version>12.2.2</dependency-check.version>
+        <dependency-check.version>13.0.0</dependency-check.version>
         <cyclonedx-maven-plugin.version>2.9.2</cyclonedx-maven-plugin.version>
         <!-- Security patch overrides pending the next Spring Boot maintenance release. -->
         <jackson-2-bom.version>2.21.5</jackson-2-bom.version>
